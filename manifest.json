@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "StreakFuel",
-  "version": "1.0.0",
-  "description": "Pair daily streaks with rolling AI quota windows. Local-first, zero-build, zero tracking.",
+  "version": "2.0.0",
+  "description": "Track daily streaks and AI quota windows. Local-first, zero-build, zero tracking.",
   "permissions": ["alarms", "storage", "notifications"],
   "host_permissions": [
     "https://github.com/*",
     "https://leetcode.com/*",
-    "https://www.duolingo.com/*"
+    "https://www.duolingo.com/*",
+    "https://codeforces.com/*"
   ],
   "background": {
     "service_worker": "background.js",

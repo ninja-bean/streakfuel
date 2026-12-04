@@ -1,5 +1,5 @@
 /**
- * Static build verification for StreakFuel.
+ * Static build verification for StreakFuel v2.
  * Checks manifest wiring, file existence, PNG validity, CSP hygiene and the
  * MV3/stateless/privacy invariants called out by the build spec.
  */
@@ -56,7 +56,8 @@ if (manifest) {
   for (const required of [
     "https://github.com/*",
     "https://leetcode.com/*",
-    "https://www.duolingo.com/*"
+    "https://www.duolingo.com/*",
+    "https://codeforces.com/*"
   ]) {
     if (!hosts.includes(required)) fail(`Missing host permission: ${required}`);
   }
@@ -75,9 +76,12 @@ if (manifest) {
     if (requireFile(relativePath)) pass(`Declared file exists: ${relativePath}`);
   }
 
-  const popupMatches = JSON.stringify(manifest.content_scripts || []);
+  const contentMatches = JSON.stringify(manifest.content_scripts || []);
   for (const host of ["https://claude.ai/*", "https://gemini.google.com/*", "https://chatgpt.com/*"]) {
-    if (!popupMatches.includes(host)) fail(`Missing content script match: ${host}`);
+    if (!contentMatches.includes(host)) fail(`Missing content script match: ${host}`);
+  }
+  for (const script of manifest.content_scripts || []) {
+    if (script.run_at !== "document_idle") fail("Content script run_at must be document_idle");
   }
 }
 
@@ -125,13 +129,33 @@ for (const listener of [
   "chrome.runtime.onInstalled.addListener",
   "chrome.runtime.onStartup.addListener",
   "chrome.alarms.onAlarm.addListener",
-  "chrome.runtime.onMessage.addListener"
+  "chrome.runtime.onMessage.addListener",
+  "chrome.notifications.onClicked.addListener"
 ]) {
   if (!background.includes(listener)) fail(`Missing synchronous listener: ${listener}`);
 }
 if (!/periodInMinutes:\s*15/.test(background)) fail("sync-streaks alarm period missing");
 if (!/periodInMinutes:\s*1/.test(background)) fail("tick-timers alarm period missing");
-pass("background.js registers listeners synchronously and uses alarms only");
+for (const messageType of [
+  "GET_STATE",
+  "SYNC_NOW",
+  "AI_USAGE_DELTA",
+  "TOGGLE_STREAK",
+  "ADD_STREAK",
+  "UPDATE_STREAK",
+  "DELETE_STREAK",
+  "UPDATE_AI_TRACKER",
+  "ADD_AI_TRACKER",
+  "DELETE_AI_TRACKER",
+  "RESET_AI_WINDOW",
+  "UPDATE_SETTINGS"
+]) {
+  if (!background.includes(`case "${messageType}"`)) fail(`background.js misses message: ${messageType}`);
+}
+if (!background.includes("rollExpiredAiWindows") || !background.includes("rollDailyStreaks")) {
+  fail("background.js must roll AI windows and daily streaks");
+}
+pass("background.js registers listeners synchronously, uses alarms only and handles v2 messages");
 
 // Worker/lib DOM audit (comments removed so prose cannot trip the check).
 function stripComments(source) {
@@ -149,14 +173,42 @@ for (const relativePath of ["background.js", "lib/storage.js", "lib/fetchers.js"
 }
 pass("worker and lib modules contain no DOM APIs");
 
+// Storage schema + migration audit.
+const storage = read("lib/storage.js");
+if (!/SCHEMA_VERSION\s*=\s*2/.test(storage)) fail("storage.js must declare schema version 2");
+if (!/migrateState/.test(storage)) fail("storage.js must export migrateState");
+pass("storage.js declares schema v2 and migration");
+
+// Fetcher coverage audit.
+const fetchers = read("lib/fetchers.js");
+for (const fetcher of ["checkGitHub", "checkLeetCode", "checkDuolingo", "checkCodeforces", "syncStreakItem"]) {
+  if (!fetchers.includes(`export async function ${fetcher}`)) {
+    fail(`fetchers.js missing export: ${fetcher}`);
+  }
+}
+if (!fetchers.includes("AbortController")) fail("fetchers.js missing AbortController timeout");
+pass("fetchers.js covers all providers and exposes the dispatcher");
+
 // Content-script privacy audit.
 const watcher = read("content/aiActivityWatcher.js");
-for (const forbidden of [".value", ".innerText", ".textContent", "document.body", "fetch(", "XMLHttpRequest", "localStorage"]) {
-  if (watcher.includes(forbidden)) fail(`aiActivityWatcher.js references forbidden content API: ${forbidden}`);
+for (const forbidden of ["fetch(", "XMLHttpRequest", "localStorage", "console.log", "promptText", "responseText"]) {
+  if (watcher.includes(forbidden)) fail(`aiActivityWatcher.js references forbidden API: ${forbidden}`);
 }
-if (!watcher.includes('type: "AI_ACTIVITY"')) fail("aiActivityWatcher.js does not send AI_ACTIVITY");
-if (!watcher.includes("MIN_INTERVAL_MS = 5000")) fail("aiActivityWatcher.js is missing the 5s throttle");
-pass("content watcher is send-signal-only with a 5s throttle");
+if (!watcher.includes('type: "AI_USAGE_DELTA"')) fail("aiActivityWatcher.js does not send AI_USAGE_DELTA");
+if (!watcher.includes("tokensUsed")) fail("aiActivityWatcher.js does not send tokensUsed");
+if (!watcher.includes("detectedResetEpochMs")) {
+  fail("aiActivityWatcher.js does not send detectedResetEpochMs");
+}
+if (!watcher.includes("Math.ceil")) fail("aiActivityWatcher.js must estimate tokens with Math.ceil");
+if (!watcher.includes("MIN_PROMPT_TOKENS = 50")) {
+  fail("aiActivityWatcher.js must floor prompt estimates at 50");
+}
+if (!watcher.includes("Math.max(MIN_PROMPT_TOKENS")) {
+  fail("aiActivityWatcher.js must apply the 50-token prompt floor");
+}
+if (!watcher.includes("MutationObserver")) fail("aiActivityWatcher.js must observe assistant responses");
+if (!watcher.includes("2500")) fail("aiActivityWatcher.js must debounce streaming settles (~2.5s)");
+pass("content watcher estimates tokens locally and sends only integer deltas");
 
 if (failures.length > 0) {
   console.error("\nVERIFICATION FAILED");
