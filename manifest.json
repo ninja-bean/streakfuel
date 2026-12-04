@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "StreakFuel",
+  "version": "1.0.0",
+  "description": "Pair daily streaks with rolling AI quota windows. Local-first, zero-build, zero tracking.",
+  "permissions": ["alarms", "storage", "notifications"],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://leetcode.com/*",
+    "https://www.duolingo.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "StreakFuel",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content/aiActivityWatcher.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["content/aiActivityWatcher.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["content/aiActivityWatcher.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

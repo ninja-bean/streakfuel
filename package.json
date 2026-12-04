@@ -1,0 +1,12 @@
+{
+  "name": "streakfuel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-build Chrome MV3 extension pairing daily streaks with rolling AI quota windows.",
+  "scripts": {
+    "icons": "node scripts/generate-icons.mjs",
+    "test": "node --test tests/nudgeEngine.test.js",
+    "verify": "node scripts/verify.mjs"
+  }
+}

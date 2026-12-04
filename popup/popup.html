@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StreakFuel</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="5" fill="#0A0A0A"></rect>
+          <path
+            d="M12 4.6 13.25 10.4 19 12 13.25 13.6 12 19.4 10.75 13.6 5 12 10.75 10.4Z"
+            fill="#FFFFFF"
+          ></path>
+        </svg>
+        <span class="brand-name">STREAKFUEL</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="status-pill" class="status-pill" data-state="idle">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">IDLE</span>
+        </span>
+        <button id="sync-btn" class="icon-btn" type="button" aria-label="Sync now" title="Sync now">
+          <svg class="sync-glyph" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="square"
+            ></path>
+          </svg>
+        </button>
+        <button
+          id="settings-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle settings"
+          aria-expanded="false"
+          title="Settings"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 7h10M18 7h2M4 17h2M10 17h10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="square"
+            ></path>
+            <circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+            <circle cx="8" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="nudge" class="nudge" data-state="idle" aria-live="polite">
+        <div class="nudge-copy">
+          <p id="nudge-title" class="nudge-title">Streaks in progress</p>
+          <p id="nudge-message" class="nudge-message">Loading your daily fuel…</p>
+        </div>
+        <button id="open-target" class="nudge-action" type="button" hidden>
+          OPEN <span aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <section class="panel" aria-labelledby="ai-heading">
+        <div class="section-head">
+          <h2 id="ai-heading">AI FUEL</h2>
+          <span class="section-meta">ROLLING WINDOWS</span>
+        </div>
+
+        <div id="ai-grid" class="ai-grid">
+          <article class="ai-card" data-model="claude">
+            <div class="ai-head">
+              <span class="ai-name">CLAUDE</span>
+              <span class="ai-flag" data-role="flag">AUTO</span>
+            </div>
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 56 56" role="img" aria-label="Claude quota remaining">
+                <circle class="ring-track" cx="28" cy="28" r="23"></circle>
+                <circle
+                  class="ring-value"
+                  data-role="ring"
+                  cx="28"
+                  cy="28"
+                  r="23"
+                  pathLength="100"
+                ></circle>
+              </svg>
+              <span class="ring-pct" data-role="pct">100%</span>
+            </div>
+            <div class="ai-countdown" data-role="countdown">READY</div>
+            <div class="ai-controls">
+              <button class="mini-btn" type="button" data-action="dec" aria-label="Decrease Claude quota">−</button>
+              <button class="mini-btn" type="button" data-action="inc" aria-label="Increase Claude quota">+</button>
+              <button class="timer-btn" type="button" data-action="timer" data-role="timer">START</button>
+            </div>
+          </article>
+
+          <article class="ai-card" data-model="gemini">
+            <div class="ai-head">
+              <span class="ai-name">GEMINI</span>
+              <span class="ai-flag" data-role="flag">AUTO</span>
+            </div>
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 56 56" role="img" aria-label="Gemini quota remaining">
+                <circle class="ring-track" cx="28" cy="28" r="23"></circle>
+                <circle
+                  class="ring-value"
+                  data-role="ring"
+                  cx="28"
+                  cy="28"
+                  r="23"
+                  pathLength="100"
+                ></circle>
+              </svg>
+              <span class="ring-pct" data-role="pct">100%</span>
+            </div>
+            <div class="ai-countdown" data-role="countdown">READY</div>
+            <div class="ai-controls">
+              <button class="mini-btn" type="button" data-action="dec" aria-label="Decrease Gemini quota">−</button>
+              <button class="mini-btn" type="button" data-action="inc" aria-label="Increase Gemini quota">+</button>
+              <button class="timer-btn" type="button" data-action="timer" data-role="timer">START</button>
+            </div>
+          </article>
+
+          <article class="ai-card" data-model="chatgpt">
+            <div class="ai-head">
+              <span class="ai-name">CHATGPT</span>
+              <span class="ai-flag" data-role="flag">AUTO</span>
+            </div>
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 56 56" role="img" aria-label="ChatGPT quota remaining">
+                <circle class="ring-track" cx="28" cy="28" r="23"></circle>
+                <circle
+                  class="ring-value"
+                  data-role="ring"
+                  cx="28"
+                  cy="28"
+                  r="23"
+                  pathLength="100"
+                ></circle>
+              </svg>
+              <span class="ring-pct" data-role="pct">100%</span>
+            </div>
+            <div class="ai-countdown" data-role="countdown">READY</div>
+            <div class="ai-controls">
+              <button class="mini-btn" type="button" data-action="dec" aria-label="Decrease ChatGPT quota">−</button>
+              <button class="mini-btn" type="button" data-action="inc" aria-label="Increase ChatGPT quota">+</button>
+              <button class="timer-btn" type="button" data-action="timer" data-role="timer">START</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="streaks-heading">
+        <div class="section-head">
+          <h2 id="streaks-heading">DAILY STREAKS</h2>
+          <span class="section-meta">MANUAL OR SYNCED</span>
+        </div>
+        <div id="streaks-list" class="streaks-list"></div>
+      </section>
+
+      <section id="settings-panel" class="settings-panel" aria-labelledby="settings-heading" hidden>
+        <div class="section-head">
+          <h2 id="settings-heading">SETTINGS</h2>
+          <span class="section-meta">LOCAL ONLY</span>
+        </div>
+
+        <div class="settings-fields">
+          <label class="field" for="username-github">
+            <span>GITHUB USERNAME</span>
+            <input id="username-github" type="text" autocomplete="off" spellcheck="false" placeholder="octocat" />
+          </label>
+          <label class="field" for="username-leetcode">
+            <span>LEETCODE USERNAME</span>
+            <input id="username-leetcode" type="text" autocomplete="off" spellcheck="false" placeholder="neetcode" />
+          </label>
+          <label class="field" for="username-duolingo">
+            <span>DUOLINGO USERNAME</span>
+            <input id="username-duolingo" type="text" autocomplete="off" spellcheck="false" placeholder="learner" />
+          </label>
+        </div>
+
+        <div class="hairline"></div>
+
+        <div class="settings-fields pair-grid">
+          <label class="field" for="paired-github">
+            <span>PAIR GITHUB</span>
+            <select id="paired-github">
+              <option value="claude">Claude</option>
+              <option value="gemini">Gemini</option>
+              <option value="chatgpt">ChatGPT</option>
+            </select>
+          </label>
+          <label class="field" for="paired-leetcode">
+            <span>PAIR LEETCODE</span>
+            <select id="paired-leetcode">
+              <option value="claude">Claude</option>
+              <option value="gemini">Gemini</option>
+              <option value="chatgpt">ChatGPT</option>
+            </select>
+          </label>
+          <label class="field" for="paired-duolingo">
+            <span>PAIR DUOLINGO</span>
+            <select id="paired-duolingo">
+              <option value="claude">Claude</option>
+              <option value="gemini">Gemini</option>
+              <option value="chatgpt">ChatGPT</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="hairline"></div>
+
+        <div class="settings-fields duo-grid">
+          <label class="field" for="danger-hour">
+            <span>DANGER HOUR</span>
+            <select id="danger-hour">
+              <option value="17">17:00</option>
+              <option value="18">18:00</option>
+              <option value="19">19:00</option>
+              <option value="20">20:00</option>
+              <option value="21">21:00</option>
+              <option value="22">22:00</option>
+              <option value="23">23:00</option>
+            </select>
+          </label>
+          <label class="field" for="burn-warning">
+            <span>BURN WARNING</span>
+            <select id="burn-warning">
+              <option value="15">15 MIN</option>
+              <option value="30">30 MIN</option>
+              <option value="45">45 MIN</option>
+              <option value="60">60 MIN</option>
+              <option value="75">75 MIN</option>
+              <option value="90">90 MIN</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="hairline"></div>
+
+        <label class="toggle-row" for="notifications-enabled">
+          <span>DESKTOP NOTIFICATIONS</span>
+          <input id="notifications-enabled" type="checkbox" />
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <label class="toggle-row" for="autostart-enabled">
+          <span>AUTO-START TIMERS ON AI TABS</span>
+          <input id="autostart-enabled" type="checkbox" />
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+
+        <button id="save-settings" class="primary-btn" type="button">SAVE &amp; SYNC</button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>LOCAL-FIRST</span>
+      <span>NO PROMPT READING</span>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
